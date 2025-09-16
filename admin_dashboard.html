@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block body_class %}body-admin-dashboard{% endblock %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Admin Dashboard</h2>
+        </div>
+        <div class="col text-end">
+            <a href="{{ url_for('download_feedback_csv') }}" class="btn btn-success">
+                <i class="fas fa-download"></i> Download Feedback Data (CSV)
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Feedback</h5>
+                    <h2 class="card-text">{{ total_feedback }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Resolved</h5>
+                    <h2 class="card-text">{{ resolved_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Pending</h5>
+                    <h2 class="card-text">{{ pending_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Average Rating</h5>
+                    <h2 class="card-text">{{ "%.1f"|format(avg_rating) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback List -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">All Feedback</h4>
+            <div class="btn-group">
+                <a href="{{ url_for('admin_analytics') }}" class="btn btn-info">
+                    <i class="fas fa-chart-bar"></i> View Analytics
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Rating</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for feedback in feedbacks %}
+                        <tr>
+                            <td>{{ feedback.id }}</td>
+                            <td>{{ feedback.user.username }}</td>
+                            <td>{{ feedback.title }}</td>
+                            <td>{{ feedback.category.name }}</td>
+                            <td>
+                                {% for i in range(feedback.rating) %}
+                                <i class="fas fa-star text-warning"></i>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if feedback.status == 'resolved' else 'warning' }}">
+                                    {{ feedback.status }}
+                                </span>
+                            </td>
+                            <td>{{ feedback.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#responseModal{{ feedback.id }}">
+                                        <i class="fas fa-reply"></i> Respond
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ feedback.id }}">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Response Modal -->
+                        <div class="modal fade" id="responseModal{{ feedback.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Respond to Feedback</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Feedback:</strong> {{ feedback.content }}</p>
+                                        <form method="POST" action="{{ url_for('admin_respond_feedback', feedback_id=feedback.id) }}">
+                                            <div class="mb-3">
+                                                <label for="response" class="form-label">Your Response</label>
+                                                <textarea class="form-control" id="response" name="response" rows="3" required>{{ feedback.response.content if feedback.response else '' }}</textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="status" class="form-label">Status</label>
+                                                <select class="form-select" id="status" name="status">
+                                                    <option value="pending" {% if feedback.status == 'pending' %}selected{% endif %}>Pending</option>
+                                                    <option value="in_progress" {% if feedback.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                                    <option value="resolved" {% if feedback.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                                                </select>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">Submit Response</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Delete Confirmation Modal -->
+                        <div class="modal fade" id="deleteModal{{ feedback.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirm Delete</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>Are you sure you want to delete this feedback?</p>
+                                        <p><strong>Title:</strong> {{ feedback.title }}</p>
+                                        <p><strong>User:</strong> {{ feedback.user.username }}</p>
+                                        <p><strong>Date:</strong> {{ feedback.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                                        <form method="POST" action="{{ url_for('delete_feedback', feedback_id=feedback.id) }}">
+                                            <div class="d-grid gap-2">
+                                                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body_class %}body-index{% endblock %}
+
+{% block title %}Feedback Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h1 class="display-4 mb-4" style="color: white;">Welcome to Feedback Management System</h1>
+<p class="lead mb-5" style="color: white;">A comprehensive solution for collecting, analyzing, and managing customer feedback.</p>
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">User Access</h5>
+                            <p class="card-text">Submit feedback and track your submissions.</p>
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('user_login') }}" class="btn btn-primary">Login</a>
+                                <a href="{{ url_for('register') }}" class="btn btn-outline-primary">Register</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Admin Access</h5>
+                            <p class="card-text">Manage feedback and view analytics.</p>
+                            <div class="d-grid">
+                                <a href="{{ url_for('admin_login') }}" class="btn btn-success">Admin Login</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block body_class %}body-admin-analytics{% endblock %}
+
+{% block title %}Analytics - Feedback Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Feedback Analytics</h2>
+        <p class="text-muted">Analyze feedback trends and patterns</p>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Rating Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="ratingChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Category Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Status Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Key Metrics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="card bg-primary text-white mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Average Rating</h6>
+                                <h2 class="mb-0">
+                                    {% set total_rating = 0 %}
+                                    {% set count = 0 %}
+                                    {% for rating in rating_stats %}
+                                        {% set total_rating = total_rating + (rating * rating_stats[rating]) %}
+                                        {% set count = count + rating_stats[rating] %}
+                                    {% endfor %}
+                                    {% if count > 0 %}
+                                        {{ (total_rating / count)|round(1) }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card bg-success text-white mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Average Sentiment</h6>
+                                <h2 class="mb-0">{{ "%.2f"|format(avg_sentiment) }}</h2>
+                                <small class="text-white-50">
+                                    {% if avg_sentiment > 0.2 %}
+                                        Positive
+                                    {% elif avg_sentiment < -0.2 %}
+                                        Negative
+                                    {% else %}
+                                        Neutral
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Rating Distribution Chart
+const ratingCtx = document.getElementById('ratingChart').getContext('2d');
+new Chart(ratingCtx, {
+    type: 'bar',
+    data: {
+        labels: Object.keys({{ rating_stats|tojson }}),
+        datasets: [{
+            label: 'Number of Ratings',
+            data: Object.values({{ rating_stats|tojson }}),
+            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+});
+
+// Category Distribution Chart
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+new Chart(categoryCtx, {
+    type: 'pie',
+    data: {
+        labels: Object.keys({{ category_stats|tojson }}),
+        datasets: [{
+            data: Object.values({{ category_stats|tojson }}),
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.5)',
+                'rgba(54, 162, 235, 0.5)',
+                'rgba(255, 206, 86, 0.5)',
+                'rgba(75, 192, 192, 0.5)',
+                'rgba(153, 102, 255, 0.5)'
+            ],
+            borderColor: [
+                'rgba(255, 99, 132, 1)',
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+
+// Status Distribution Chart
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: Object.keys({{ status_stats|tojson }}),
+        datasets: [{
+            data: Object.values({{ status_stats|tojson }}),
+            backgroundColor: [
+                'rgba(255, 193, 7, 0.5)',   // Pending
+                'rgba(23, 162, 184, 0.5)',  // In Progress
+                'rgba(40, 167, 69, 0.5)'    // Resolved
+            ],
+            borderColor: [
+                'rgba(255, 193, 7, 1)',
+                'rgba(23, 162, 184, 1)',
+                'rgba(40, 167, 69, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+</script>
+{% endblock %} 

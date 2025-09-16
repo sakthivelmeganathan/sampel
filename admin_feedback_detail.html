@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback Detail - Feedback Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Feedback Details</h4>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="feedback-details mb-4">
+                    <h5>{{ feedback.title }}</h5>
+                    <p class="text-muted">
+                        Submitted by {{ feedback.author.username }} on {{ feedback.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </p>
+                    <div class="mb-3">
+                        <span class="badge bg-primary">{{ feedback.category }}</span>
+                        <span class="badge {% if feedback.status == 'pending' %}bg-warning
+                                         {% elif feedback.status == 'in_progress' %}bg-info
+                                         {% else %}bg-success{% endif %}">
+                            {{ feedback.status|title }}
+                        </span>
+                    </div>
+                    <div class="rating mb-3">
+                        {% for i in range(feedback.rating) %}
+                            <i class="fas fa-star"></i>
+                        {% endfor %}
+                        {% for i in range(5 - feedback.rating) %}
+                            <i class="far fa-star"></i>
+                        {% endfor %}
+                    </div>
+                    <div class="feedback-content p-3 bg-light rounded">
+                        {{ feedback.content }}
+                    </div>
+                </div>
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="pending" {% if feedback.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="in_progress" {% if feedback.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                            <option value="resolved" {% if feedback.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="response" class="form-label">Response</label>
+                        <textarea class="form-control" id="response" name="response" rows="5" required
+                                  placeholder="Enter your response to the feedback...">{{ feedback.response or '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Update Feedback</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

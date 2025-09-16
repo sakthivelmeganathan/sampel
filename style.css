@@ -1,0 +1,36 @@
+.body-login {
+    background: url('/static/images/login-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-register {
+    background: url('/static/images/register-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-dashboard {
+    background: url('/static/images/dashboard-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-admin-dashboard {
+    background: url('/static/images/admin-dashboard-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-submit-feedback {
+    background: url('/static/images/submit-feedback-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-admin-login {
+    background: url('/static/images/admin-login-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-admin-register {
+    background: url('/static/images/admin-register-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-admin-analytics {
+    background: url('/static/images/admin-analytics-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+.body-index {
+    background: url('/static/images/index-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+} 
